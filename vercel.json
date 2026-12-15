@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "ignoreCommand": "test \"$(git log -1 --format=%s)\" = 'Patch Bingo high dependencies without a Vercel release (#2, 48a7886)' && test \"$(git rev-parse HEAD^1)\" = '88db57d2f1e98aff650313014c6a54a9364d5565'",
+  "ignoreCommand": "test \"$(git log -1 --format=%s)\" = 'Refresh Bingo tooling without a production release (d6d8f8b, 15 Dec 2026)' && test \"$(git rev-parse HEAD^1)\" = 'd6d8f8b01425756860fa61152fe75d962656834a'",
   "buildCommand": "node vercel-build.js",
   "installCommand": "npm install",
   "framework": "nextjs",
@@ -15,4 +15,4 @@
       "review/bingo-security-build": false
     }
   }
-} 
+}

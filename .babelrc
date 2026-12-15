@@ -4,7 +4,6 @@
     [
       "module-resolver",
       {
-        "root": ["./"],
         "alias": {
           "@": "./src"
         }
