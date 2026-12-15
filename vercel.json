@@ -1,5 +1,6 @@
 {
   "version": 2,
+  "ignoreCommand": "test \"$(git log -1 --format=%s)\" = 'Release Bingo security update to Cloudflare only (#1, 4ecf876)' && test \"$(git rev-parse HEAD^1)\" = '855fc34bdd24016b0703c83852908c937e08c1ba'",
   "buildCommand": "node vercel-build.js",
   "installCommand": "npm install",
   "framework": "nextjs",
