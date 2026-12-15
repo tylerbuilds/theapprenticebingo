@@ -130,7 +130,7 @@ describe('Home Page', () => {
           isSinglePlayer: true,
           teamName: 'Test Team',
           teamAdvisor: 'karen',
-          teams: [{ id: 'team-123', name: 'Test Team', advisor: 'karen', wins: [] }],
+          teams: [{ id: 'team-123', name: 'Test Team', advisor: 'karen', markedSquares: [], wins: [] }],
           soloSetupMode: false
         });
       }

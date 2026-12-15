@@ -29,7 +29,7 @@ describe('GameModeSelect', () => {
         return selector({
           prepareSoloMode: jest.fn(),
           initSinglePlayerMode: jest.fn(),
-          initQuickGameMode: jest.fn(),
+          initQuickGame: jest.fn(),
         });
       }
       return jest.fn();
@@ -64,7 +64,7 @@ describe('GameModeSelect', () => {
         return selector({
           prepareSoloMode: mockPrepareSoloMode,
           initSinglePlayerMode: jest.fn(),
-          initQuickGameMode: jest.fn(),
+          initQuickGame: jest.fn(),
         });
       }
       return jest.fn();
@@ -82,14 +82,14 @@ describe('GameModeSelect', () => {
     }
   });
 
-  it('calls initQuickGameMode when Start button is clicked', async () => {
-    const mockInitQuickGameMode = jest.fn();
+  it('calls initQuickGame when Start button is clicked', async () => {
+    const mockInitQuickGame = jest.fn();
     ((useGameStore as unknown) as jest.Mock).mockImplementation((selector) => {
       if (typeof selector === 'function') {
         return selector({
           prepareSoloMode: jest.fn(),
           initSinglePlayerMode: jest.fn(),
-          initQuickGameMode: mockInitQuickGameMode,
+          initQuickGame: mockInitQuickGame,
         });
       }
       return jest.fn();
@@ -101,7 +101,7 @@ describe('GameModeSelect', () => {
     
     if (startButton) {
       await userEvent.click(startButton);
-      expect(mockInitQuickGameMode).toHaveBeenCalled();
+      expect(mockInitQuickGame).toHaveBeenCalled();
     } else {
       throw new Error('Start button not found');
     }

@@ -1,0 +1,11 @@
+{
+  "name": "apprentice-bingo-static",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-09-07",
+  "assets": {
+    "directory": "../out",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none"
+  }
+}

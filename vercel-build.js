@@ -159,102 +159,107 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { type GameMode, type Team, type Win } from '@/lib/types';
 
-// Function to get random bingo options from a static list
-function getRandomBingoOptions(count, seed = Date.now()) {
-  // Bingo options - various business reality TV show moments
+// The event order and hash are part of the shared card format.
+function getRandomBingoOptions(count, seed = Date.now().toString(36)) {
   const options = [
-    "Lord Sugar makes a dad joke",
-    "Candidate takes credit for team win",
-    "Task is related to food/catering",
-    "Someone says they're 'not here to make friends'",
-    "Dramatic music during boardroom",
-    "Candidate can't use basic equipment",
-    "Product name causes confusion",
-    "Candidate forgets customer's name",
-    "Task involves selling to the public",
-    "Camera zooms in on someone's shocked face",
+    "Candidate treated unfairly - no vindication",
+    "Candidate treated unfairly - vindication",
+    "Hostile takeover attempt",
+    "Disastrous pitch",
+    "Epic negotiation fail",
+    "Girls negotiating by any means necessary",
+    "Bragging in taxi",
+    "Blaming others after getting fired",
+    "Lord Sugars quotes their CV or application",
+    "Stupid assumption",
+    "PM is a pushover",
     "Candidate back-seat drives PM",
-    "Poor negotiation attempt",
-    "Math/counting error costs team",
-    "Morning phone call wake-up scene",
-    "PM refuses to bring themselves back",
-    "Karren/Tim raises eyebrows at mistake",
-    "Candidate claims to be a 'natural salesperson'",
-    "Lord Sugar asks 'who was responsible?'",
-    "Someone says they're 'passionate'",
-    "Blame game in the taxi/car ride",
-    "Candidate mispronounces common word",
-    "Team clearly losing yet still optimistic",
-    "Bridge cafe showdown before boardroom",
-    "Budget isn't properly managed",
-    "Candidate contradicts earlier statement",
-    "You're fired!",
-    "Team name is bizarre/pretentious",
-    "Project Manager ignores expert advice",
-    "Sub-team doesn't communicate",
-    "Editing hints at firing then doesn't happen",
-    "Someone offers to be PM then regrets it",
-    "Over-promising to potential customer",
-    "Someone says 'at the end of the day'",
-    "Candidate claims to be underappreciated",
-    "PM picks people for wrong reasons",
-    "Candidate has unrealistic profit expectations",
-    "Design task creates something hideous",
-    "Task timing managed poorly",
-    "Advisors look visibly unimpressed",
-    "Karren/Tim have to intervene",
-    "Interview episode reveals CV lie",
-    "Last-minute rush to complete task",
-    "Candidate says 'this is a million-pound idea'",
-    "Team changes strategy halfway through",
-    "Pricing strategy completely fails",
-    "Lord Sugar makes business pun",
-    "Candidate dramatically defends themselves",
-    "Someone claims to 'give 110%'",
-    "Task involves embarrassing performance",
-    "Awkward silence in boardroom"
-  ];
-
-  // Seeded random function for deterministic results
-  function seededRandom(seed) {
-    const a = 1664525;
-    const c = 1013904223;
-    const m = 2 ** 32;
-    let state = seed;
-    
-    return function() {
-      state = (a * state + c) % m;
-      return state / m;
-    };
+    "Airing dirty laundry in the boardroom",
+    "Lord Sugar makes a pun",
+    "Playing up cultural identity in negotiation",
+    "Bad attempt at foreign language",
+    "Candidate avoids responsibility that is clearly within experience",
+    "Arguing in public place",
+    "Team doesn't know what something obvious is",
+    "Mispronunciation of everyday word",
+    "Candidate fights for <£1 discount",
+    "Wasted journey",
+    "Reward obviously intended for other team",
+    "Team running through streets",
+    "Attempt to backstab other team",
+    "Product development epic fail",
+    "Karen calls out candidate",
+    "Claude gets angry",
+    "Abandons high value product",
+    "Cuts to interview where they say they knew it was a bad idea",
+    "Taxi gets icy",
+    "Bitchy impersonation",
+    "Candidate gets emotional",
+    "No planning",
+    "Team gets lost during task",
+    "Lord Sugar confides in advisers after firing",
+    "Candidate answers phone in boxers or towels",
+    "Candidate tries to outsmart but backfires",
+    "Double fire!",
+    "Team wins/loses by less than £50",
+    "Lord Sugar says 'I'm struggling'",
+    "Casual sexism",
+    "Clearly less good product wins task anyway",
+    "Candidate finds what they were born to do",
+    "Candidate offends Lord Sugar",
+    "Lord Sugar says 'with regret'",
+    "'No smoke without fire'",
+    "Both teams want same product",
+    "Candidate says they're like Lord Sugar",
+    "Candidate talks themselves into firing line",
+    "Lord Sugar says he doesn't want to hear anymore",
+    "PM picks candidate for boardroom who obviously shouldn't be there",
+    "Lord Sugar mentions dead weight",
+    "Smug sideways glance",
+    "Early firing",
+    "Close shave",
+    "Continues to defend bad product when already proven to be bad",
+    "Lord Sugar praises candidate after firing them",
+    "Boardroom gets icy",
+    "Candidate has stupid name / nickname",
+    "Nobody wants to be PM",
+    "Team doesn't listen to market research",
+    "Designer dies inside",
+    "Karen steps in",
+    "Teams forgets crucial item",
+    "Model dies inside",
+    "Complete breakdown in comms",
+    "Misses deadline",
+    "Bitches about PM in taxi",
+    "Epic pitch fail",
+    "Nobody wins",
+    "PM insists on doing branding instead of person more qualified",
+    "Hospital pass",
+    "Icy exit / no goodbye after getting fired",
+    "Team makes a loss",
+    "Candidate undercuts candidate in negotiation",
+    "Lord Sugar is away on urgent business",
+    "Candidate fired after winning as PM last week",
+    "Candidate gets drunk during task"
+];
+  let state = 0;
+  for (let i = 0; i < seed.length; i++) {
+    state = (31 * state + seed.charCodeAt(i)) | 0;
   }
-  
-  // Regular shuffle function
-  function shuffle(array, randomFunc) {
-    const result = [...array];
-    for (let i = result.length - 1; i > 0; i--) {
-      const j = Math.floor(randomFunc() * (i + 1));
-      [result[i], result[j]] = [result[j], result[i]];
-    }
-    return result;
+  for (let i = options.length - 1; i > 0; i--) {
+    // A negative remainder would index a missing square on longer codes.
+    state = ((9301 * state + 49297) % 233280 + 233280) % 233280;
+    const j = Math.floor((state / 233280) * (i + 1));
+    [options[i], options[j]] = [options[j], options[i]];
   }
-  
-  if (seed) {
-    // Use the seeded random function to shuffle
-    const random = seededRandom(seed);
-    const shuffled = shuffle(options, random);
-    return shuffled.slice(0, count);
-  }
-  
-  // Otherwise use regular shuffle
-  const shuffled = [...options].sort(() => 0.5 - Math.random());
-  return shuffled.slice(0, count);
+  return options.slice(0, count);
 }
 
-// Generate options for initial grid
 const initialOptions = getRandomBingoOptions(9);
 
 // Initial state with actual bingo options
 const initialState = {
+  cardSeed: '',
   grid: [
     [initialOptions[0], initialOptions[1], initialOptions[2]],
     [initialOptions[3], initialOptions[4], initialOptions[5]],
@@ -460,7 +465,356 @@ export const useGameStore = create(
         }
       },
       
-      // More store actions...
+      initGame: (gameId, teamId, teamName, advisor) => {
+        // First, reset the state completely to avoid any stale data
+        set({ ...initialState });
+
+        const isHost = !get().gameId; // First to join is host
+
+        // Then set up the new game
+        set({
+          gameId,
+          teamId,
+          teamName,
+          teamAdvisor: advisor,
+          isHost,
+          isSinglePlayer: false,
+          markedSquares: [],
+          wins: [],
+          previousWins: [],
+          teams: [
+            {
+              id: teamId,
+              name: teamName || '',
+              advisor,
+              markedSquares: [],
+              wins: [],
+              createdAt: new Date().toISOString(),
+              userId: teamId
+            }
+          ]
+        });
+
+        // Generate a grid with actual content
+        const cardSeed = Date.now().toString(36);
+        const options = getRandomBingoOptions(9, cardSeed);
+        const grid = [];
+        for (let i = 0; i < 3; i++) {
+          const row = [];
+          for (let j = 0; j < 3; j++) {
+            row.push(options[i * 3 + j]);
+          }
+          grid.push(row);
+        }
+        set({ grid, cardSeed });
+
+      },
+
+      toggleSquare: (row, col) => {
+        const { markedSquares, gameMode, targetNumber, isLocked } = get();
+
+        // Don't allow toggling if the game is locked
+        if (isLocked) {
+          return;
+        }
+
+        const isAlreadyMarked = markedSquares.some(
+          ([r, c]) => r === row && c === col
+        );
+
+        // Update marked squares
+        let newMarkedSquares;
+        if (isAlreadyMarked) {
+          newMarkedSquares = markedSquares.filter(
+            ([r, c]) => !(r === row && c === col)
+          );
+        } else {
+          newMarkedSquares = [...markedSquares, [row, col]];
+        }
+
+        set({ markedSquares: newMarkedSquares });
+
+        // BingoGrid records new wins and presents the result in one place.
+        if (gameMode === 'full_house' && newMarkedSquares.length === 9 ||
+            gameMode === 'number' && newMarkedSquares.length === targetNumber) {
+          set({ isLocked: true });
+        }
+      },
+
+      addWin: (win) => {
+        const { wins, previousWins } = get();
+        set({
+          wins: [...wins, win],
+          previousWins: [...previousWins, win]
+        });
+
+        // Play winning sound effect if in browser
+        if (typeof window !== 'undefined') {
+          try {
+            // Dispatch a custom event that can be listened for to play sounds
+            const winEvent = new CustomEvent('bingo-win', { detail: win });
+            window.dispatchEvent(winEvent);
+          } catch (error) {
+            console.error("Error dispatching win event:", error);
+          }
+        }
+      },
+
+      setTeams: (teams) => {
+        set({ teams });
+      },
+
+      setGrid: (grid) => {
+        set({ grid });
+      },
+
+      setGameMode: (mode) => {
+        set({ gameMode: mode });
+
+        // Reset marked squares and wins when changing mode
+        set({
+          markedSquares: [],
+          wins: [],
+          previousWins: []
+        });
+      },
+
+      setTargetNumber: (num) => {
+        if (num >= 1 && num <= 9) {
+          set({ targetNumber: num });
+        } else {
+          console.error("Invalid target number:", num);
+        }
+      },
+
+      setIsLocked: (locked) => {
+        set({ isLocked: locked });
+      },
+
+      setIsLive: (live) => {
+        set({ isLive: live });
+      },
+
+      setCountdownRemaining: (seconds) => {
+        set({ countdownRemaining: seconds });
+      },
+
+      resetMarks: () => {
+        set({
+          isLocked: false,
+          markedSquares: [],
+          wins: [],
+          previousWins: []
+        });
+
+        // Reset team data in the teams array for leaderboard
+        const { teams } = get();
+        if (teams.length > 0) {
+          const updatedTeams = teams.map(team => ({
+            ...team,
+            markedSquares: [],
+            wins: []
+          }));
+
+          set({ teams: updatedTeams });
+        }
+      },
+
+      regenerateCard: (seed) => {
+        // Get options with seed if provided
+        const options = getRandomBingoOptions(9, seed);
+
+        // Create the grid data structure directly
+        const newGrid = [
+          [options[0], options[1], options[2]],
+          [options[3], options[4], options[5]],
+          [options[6], options[7], options[8]]
+        ];
+
+        // Reset marks and set the new grid
+        set({
+          grid: newGrid,
+          cardSeed: seed,
+          isLocked: false,
+          markedSquares: [],
+          wins: [],
+          previousWins: []
+        });
+
+        // Update the team if in single player mode
+        const { teams, isSinglePlayer } = get();
+
+        if (isSinglePlayer && teams.length > 0) {
+          const updatedTeams = teams.map(team => ({
+            ...team,
+            markedSquares: [],
+            wins: []
+          }));
+
+          set({ teams: updatedTeams });
+        }
+
+        // Trigger UI reset
+        setTimeout(() => {
+          const event = new CustomEvent('game-reset');
+          window.dispatchEvent(event);
+        }, 10);
+
+        return seed; // Return the seed for display
+      },
+
+      // Functions that start the game modes
+      initSinglePlayerMode: (teamName = 'Solo Player', advisor = 'karen') => {
+
+        // Create a single player team ID
+        const singlePlayerId = 'solo-' + Date.now();
+
+        // Create a team object for the single player
+        const singlePlayerTeam = {
+          id: singlePlayerId,
+          name: teamName || 'Solo Player',
+          advisor,
+          markedSquares: [],
+          wins: [],
+          createdAt: new Date().toISOString(),
+          userId: singlePlayerId
+        };
+
+        // Generate a grid with actual content
+        const cardSeed = Date.now().toString(36);
+        const options = getRandomBingoOptions(9, cardSeed);
+        const grid = [];
+        for (let i = 0; i < 3; i++) {
+          const row = [];
+          for (let j = 0; j < 3; j++) {
+            row.push(options[i * 3 + j]);
+          }
+          grid.push(row);
+        }
+
+        // Ensure the state is completely reset
+        set({
+          ...initialState,
+          cardSeed,
+          teamId: singlePlayerId,
+          teamName: teamName || 'Solo Player',
+          teamAdvisor: advisor,
+          isSinglePlayer: true,
+          isHost: true,
+          soloSetupMode: false,
+          grid,
+          teams: [singlePlayerTeam] // Ensure the team is in the teams array for leaderboard/win tracking
+        });
+
+
+        // Use history API instead of reload
+        if (typeof window !== 'undefined') {
+          try {
+            window.history.pushState({}, '', '/');
+            window.dispatchEvent(new Event('popstate'));
+            // Dispatch a custom event
+            const gameStartEvent = new CustomEvent('game-started', {
+              detail: { mode: 'single-player' }
+            });
+            window.dispatchEvent(gameStartEvent);
+          } catch (error) {
+            console.error("Error during single player initialization:", error);
+            // Fallback to reload
+            window.location.href = '/';
+          }
+        }
+      },
+
+      initQuickGame: () => {
+
+        // Generate a unique ID with timestamp
+        const timestamp = Date.now();
+        const quickTeamId = 'quick-' + timestamp;
+
+        // Create a quick game team
+        const quickTeam = {
+          id: quickTeamId,
+          name: 'Quick Player',
+          advisor: 'karen',
+          markedSquares: [],
+          wins: [],
+          createdAt: new Date().toISOString(),
+          userId: quickTeamId
+        };
+
+        // Generate a grid with actual content
+        const cardSeed = Date.now().toString(36);
+        const options = getRandomBingoOptions(9, cardSeed);
+        const grid = [];
+        for (let i = 0; i < 3; i++) {
+          const row = [];
+          for (let j = 0; j < 3; j++) {
+            row.push(options[i * 3 + j]);
+          }
+          grid.push(row);
+        }
+
+        // Reset the store to a fresh state
+        set({
+          ...initialState,
+          cardSeed,
+          teamId: quickTeamId,
+          teamName: 'Quick Player',
+          teamAdvisor: 'karen',
+          isHost: true,
+          isSinglePlayer: true,
+          gameMode: 'line',
+          grid,
+          teams: [quickTeam], // Add the quick team to the teams array
+          isLocked: false,
+          soloSetupMode: false
+        });
+
+
+        // Navigate to game page
+        if (typeof window !== 'undefined') {
+          try {
+            window.history.pushState({}, '', '/');
+            window.dispatchEvent(new Event('popstate'));
+
+            // Dispatch a game-started event
+            const gameStartEvent = new CustomEvent('game-started', {
+              detail: { mode: 'quick-game' }
+            });
+            window.dispatchEvent(gameStartEvent);
+          } catch (error) {
+            console.error("Error during quick game initialization:", error);
+            // Fallback to reload
+            window.location.href = '/';
+          }
+        }
+      },
+
+      prepareSoloMode: () => {
+        // Implementation for preparing solo mode
+        set({
+          ...initialState,
+          isSinglePlayer: true,
+          soloSetupMode: true,
+          teamId: 'solo-setup-' + Date.now(),
+          isHost: true
+        });
+
+        // Use history API instead of reload
+        if (typeof window !== 'undefined') {
+          try {
+            window.history.pushState({}, '', '/');
+            window.dispatchEvent(new Event('popstate'));
+            // Dispatch a custom event
+            const setupEvent = new CustomEvent('solo-setup-started');
+            window.dispatchEvent(setupEvent);
+          } catch (error) {
+            console.error("Error during solo setup:", error);
+            // Fallback to reload
+            window.location.href = '/';
+          }
+        }
+      }
     }),
     {
       name: 'apprentice-bingo-storage',
@@ -1176,10 +1530,7 @@ export function BingoSquare({
 
 // Create utils.ts for cn function
 const utilsContent = `
-// Utility function to conditionally join classNames
-export function cn(...classes: (string | boolean | undefined)[]) {
-  return classes.filter(Boolean).join(' ');
-}
+export { clsx as cn } from 'clsx';
 `;
 
 // Create a GameProgress component to replace the Leaderboard
@@ -1298,6 +1649,8 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { useGameStore } from "@/lib/store/game-store";
 import { BingoGrid } from "@/components/bingo/BingoGrid";
+import { GameModeSelect } from "@/components/bingo/GameModeSelect";
+import { TeamSelector } from "@/components/bingo/TeamSelector";
 import { GameControls } from "@/components/bingo/GameControls";
 import { GameProgress } from "@/components/bingo/GameProgress";
 import { ApprenticeFacts } from "@/components/bingo/ApprenticeFacts";
@@ -1483,6 +1836,7 @@ export default function Home() {
   // Default return if no conditions are met
   return null;
 }
+`;
 
 // Add factsFileContent definition
 const factsFileContent = `
@@ -1634,15 +1988,8 @@ const filesToWrite = [
   { path: path.join(storeDir, 'game-store.ts'), content: gameStoreContent },
   { path: path.join(libDir, 'index.ts'), content: '// Export from lib directory\nexport * from "./animations";\nexport * from "./data";\nexport * from "./sounds";\nexport * from "./types";\nexport * from "./utils";' },
   { path: path.join(storeDir, 'index.ts'), content: '// Export from store directory\nexport * from "./game-store";' },
-  // Create components
-  { path: path.join(bingoComponentsDir, 'AdvisorAnimation.tsx'), content: advisorAnimationContent },
-  { path: path.join(bingoComponentsDir, 'WinLine.tsx'), content: winLineContent },
-  { path: path.join(bingoComponentsDir, 'WinMessage.tsx'), content: winMessageContent },
-  { path: path.join(bingoComponentsDir, 'BingoGrid.tsx'), content: enhancedBingoGridContent },
-  { path: path.join(bingoComponentsDir, 'BingoSquare.tsx'), content: bingoSquareContent },
-  { path: path.join(bingoComponentsDir, 'GameProgress.tsx'), content: gameProgressContent },
-  { path: path.join(bingoComponentsDir, 'ApprenticeFacts.tsx'), content: apprenticeFactsContent },
-  { path: path.join(__dirname, 'src', 'app', 'page.tsx'), content: simpleAppPageContent }
+  // The app and components are versioned. Generate only missing support modules.
+  { path: path.join(bingoComponentsDir, 'GameProgress.tsx'), content: gameProgressContent }
 ];
 
 // Create all the files

@@ -11,7 +11,7 @@ import { motion, AnimatePresence } from "framer-motion";
 export function GameModeSelector() {
   const setGameMode = useGameStore(state => state.setGameMode);
   const setTargetNumber = useGameStore(state => state.setTargetNumber);
-  const resetGame = useGameStore(state => state.resetGame);
+  const resetMarks = useGameStore(state => state.resetMarks);
   const gameMode = useGameStore(state => state.gameMode);
   const targetNumber = useGameStore(state => state.targetNumber);
   const isHost = useGameStore(state => state.isHost);
@@ -33,7 +33,7 @@ export function GameModeSelector() {
       if (showConfirmation.mode === 'number' && showConfirmation.target) {
         setTargetNumber(showConfirmation.target);
       }
-      resetGame(); // Reset the bingo card
+      resetMarks(); // Keep the current card and team
       setShowConfirmation(null);
     }
   };

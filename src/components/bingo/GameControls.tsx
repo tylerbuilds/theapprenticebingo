@@ -18,11 +18,7 @@ export function GameControls() {
   const setGrid = useGameStore(state => state.setGrid);
   const { playClick } = useSounds();
   
-  const [currentSeed, setCurrentSeed] = React.useState<string>(() => {
-    // Generate a random seed when the component mounts
-    return Date.now().toString(36);
-  });
-  
+  const currentSeed = useGameStore(state => state.cardSeed) || '';
   const [seedInput, setSeedInput] = React.useState<string>("");
 
   const exitGame = () => {
@@ -42,7 +38,7 @@ export function GameControls() {
     playClick();
     // Generate new random seed
     const newSeed = Date.now().toString(36);
-    setCurrentSeed(newSeed);
+    setSeedInput('');
     // Generate new card with the new seed
     regenerateCard(newSeed);
   };
@@ -51,7 +47,6 @@ export function GameControls() {
     if (seedInput.trim()) {
       playClick();
       const normalizedSeed = seedInput.trim();
-      setCurrentSeed(normalizedSeed);
       regenerateCard(normalizedSeed);
     }
   };
@@ -107,7 +102,7 @@ export function GameControls() {
                   value={seedInput}
                   onChange={(e) => setSeedInput(e.target.value)}
                   onKeyDown={handleSeedKeyDown}
-                  placeholder={currentSeed}
+                  placeholder={currentSeed || 'Enter seed'}
                   className="flex-1 bg-gray-800 border border-gray-700 rounded-md px-2 sm:px-3 py-2 text-xs sm:text-sm text-gray-200 min-h-[40px]"
                 />
                 <Button
@@ -119,7 +114,7 @@ export function GameControls() {
                   Load
                 </Button>
               </div>
-              <div className="text-xs text-gray-500 mt-1 truncate">{currentSeed.length > 20 ? `Current seed: ${currentSeed.substring(0, 20)}...` : `Current seed: ${currentSeed}`}</div>
+              <div className="text-xs text-gray-500 mt-1 truncate">{currentSeed ? `Current seed: ${currentSeed}` : 'This board has no saved seed'}</div>
             </div>
           )}
         </div>

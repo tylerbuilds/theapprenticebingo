@@ -23,6 +23,8 @@ jest.mock('framer-motion', () => ({
 }));
 
 describe('GameModeSelector', () => {
+  const mockResetMarks = jest.fn();
+
   beforeEach(() => {
     jest.clearAllMocks();
     ((useGameStore as unknown) as jest.Mock).mockImplementation((selector) => {
@@ -32,6 +34,7 @@ describe('GameModeSelector', () => {
           targetNumber: 5,
           setGameMode: jest.fn(),
           setTargetNumber: jest.fn(),
+          resetMarks: mockResetMarks,
           isHost: true,
         });
       }
@@ -50,7 +53,7 @@ describe('GameModeSelector', () => {
   it('highlights the current game mode', () => {
     render(<GameModeSelector />);
     const lineButton = screen.getByText('Line').closest('button');
-    expect(lineButton).toHaveClass('bg-black');
+    expect(lineButton).toHaveClass('bg-amber-600');
   });
 
   it('shows confirmation dialog when a mode is selected', async () => {
@@ -73,6 +76,7 @@ describe('GameModeSelector', () => {
           targetNumber: 5,
           setGameMode: mockSetGameMode,
           setTargetNumber: jest.fn(),
+          resetMarks: mockResetMarks,
           isHost: true,
         });
       }
@@ -91,6 +95,7 @@ describe('GameModeSelector', () => {
     await user.click(confirmButton);
     
     expect(mockSetGameMode).toHaveBeenCalledWith('full_house');
+    expect(mockResetMarks).toHaveBeenCalledTimes(1);
   });
 
   it('shows number selector when number mode is active', () => {
@@ -101,6 +106,7 @@ describe('GameModeSelector', () => {
           targetNumber: 5,
           setGameMode: jest.fn(),
           setTargetNumber: jest.fn(),
+          resetMarks: mockResetMarks,
           isHost: true,
         });
       }
@@ -117,7 +123,7 @@ describe('GameModeSelector', () => {
     
     // Check that 5 is highlighted
     const button5 = screen.getByText('5').closest('button');
-    expect(button5).toHaveClass('bg-black');
+    expect(button5).toHaveClass('bg-amber-600');
   });
 
   it('shows confirmation dialog when a target number is selected', async () => {
@@ -128,6 +134,7 @@ describe('GameModeSelector', () => {
           targetNumber: 5,
           setGameMode: jest.fn(),
           setTargetNumber: jest.fn(),
+          resetMarks: mockResetMarks,
           isHost: true,
         });
       }
@@ -153,6 +160,7 @@ describe('GameModeSelector', () => {
           targetNumber: 5,
           setGameMode: jest.fn(),
           setTargetNumber: mockSetTargetNumber,
+          resetMarks: mockResetMarks,
           isHost: true,
         });
       }
@@ -171,6 +179,7 @@ describe('GameModeSelector', () => {
     await user.click(confirmButton);
     
     expect(mockSetTargetNumber).toHaveBeenCalledWith(7);
+    expect(mockResetMarks).toHaveBeenCalledTimes(1);
   });
   
   it('does not render when user is not host', () => {
