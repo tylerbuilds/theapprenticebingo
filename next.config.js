@@ -22,10 +22,7 @@ const nextConfig = {
     // Disabling ESLint for build performance
     ignoreDuringBuilds: true,
   },
-  swcMinify: false,
   experimental: {
-    // Disable incremental builds to avoid cache issues
-    incrementalCacheHandlerPath: false,
     // Use SWC transforms
     forceSwcTransforms: true,
   }

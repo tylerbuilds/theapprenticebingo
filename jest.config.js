@@ -8,12 +8,9 @@ const config = {
     '\\.(css|less|sass|scss)$': 'identity-obj-proxy',
   },
   transform: {
-    '^.+\\.(ts|tsx)$': ['babel-jest', {
-      presets: [
-        '@babel/preset-env',
-        '@babel/preset-react',
-        '@babel/preset-typescript'
-      ],
+    '^.+\\.(ts|tsx)$': ['ts-jest', {
+      isolatedModules: true,
+      tsconfig: { jsx: 'react-jsx', module: 'commonjs' },
     }],
     '^.+\\.(js|jsx)$': ['babel-jest'],
   },

@@ -74,13 +74,13 @@ describe('BingoSquare', () => {
   it('shows selected state correctly', () => {
     render(<BingoSquare {...defaultProps} isSelected={true} />);
     const button = screen.getByRole('button');
-    expect(button).toHaveClass('from-amber-300');
-    expect(button).toHaveClass('to-amber-500');
+    expect(button).toHaveAttribute('data-selected', 'true');
+    expect(button).toHaveClass('text-black', 'font-bold');
   });
 
   it('shows checkmark when selected', () => {
     render(<BingoSquare {...defaultProps} isSelected={true} />);
-    const checkmark = screen.getByRole('button').querySelector('.absolute.top-2.right-2');
+    const checkmark = screen.getByRole('button').querySelector('svg.lucide-check');
     expect(checkmark).toBeInTheDocument();
   });
 

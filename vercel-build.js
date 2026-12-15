@@ -460,7 +460,357 @@ export const useGameStore = create(
         }
       },
       
-      // More store actions...
+      initGame: (gameId, teamId, teamName, advisor) => {
+        // First, reset the state completely to avoid any stale data
+        set({ ...initialState });
+
+        const isHost = !get().gameId; // First to join is host
+
+        // Then set up the new game
+        set({
+          gameId,
+          teamId,
+          teamName,
+          teamAdvisor: advisor,
+          isHost,
+          isSinglePlayer: false,
+          markedSquares: [],
+          wins: [],
+          previousWins: [],
+          teams: [
+            {
+              id: teamId,
+              name: teamName || '',
+              advisor,
+              markedSquares: [],
+              wins: [],
+              createdAt: new Date().toISOString(),
+              userId: teamId
+            }
+          ]
+        });
+
+        // Generate a grid with actual content
+        const options = getRandomBingoOptions(9);
+        const grid = [];
+        for (let i = 0; i < 3; i++) {
+          const row = [];
+          for (let j = 0; j < 3; j++) {
+            row.push(options[i * 3 + j]);
+          }
+          grid.push(row);
+        }
+        set({ grid });
+
+      },
+
+      toggleSquare: (row, col) => {
+        const { markedSquares, gameMode, targetNumber, grid, previousWins, isLocked } = get();
+
+        // Don't allow toggling if the game is locked
+        if (isLocked) {
+          return;
+        }
+
+        const isAlreadyMarked = markedSquares.some(
+          ([r, c]) => r === row && c === col
+        );
+
+        // Update marked squares
+        let newMarkedSquares;
+        if (isAlreadyMarked) {
+          newMarkedSquares = markedSquares.filter(
+            ([r, c]) => !(r === row && c === col)
+          );
+        } else {
+          newMarkedSquares = [...markedSquares, [row, col]];
+        }
+
+        set({ markedSquares: newMarkedSquares });
+
+        // Check for wins
+        const wins = checkForWins(grid, newMarkedSquares, gameMode, targetNumber);
+        wins.forEach(win => {
+          const isNewWin = !previousWins.some(prev => prev.type === win.type);
+          if (isNewWin) {
+            get().addWin(win);
+
+            // Check if the win should lock the game (full house or target number)
+            if ((gameMode === 'full_house' && win.type === 'full_house') ||
+                (gameMode === 'number' && win.type.startsWith('number_'))) {
+              set({ isLocked: true });
+            }
+          }
+        });
+      },
+
+      addWin: (win) => {
+        const { wins, previousWins } = get();
+        set({
+          wins: [...wins, win],
+          previousWins: [...previousWins, win]
+        });
+
+        // Play winning sound effect if in browser
+        if (typeof window !== 'undefined') {
+          try {
+            // Dispatch a custom event that can be listened for to play sounds
+            const winEvent = new CustomEvent('bingo-win', { detail: win });
+            window.dispatchEvent(winEvent);
+          } catch (error) {
+            console.error("Error dispatching win event:", error);
+          }
+        }
+      },
+
+      setTeams: (teams) => {
+        set({ teams });
+      },
+
+      setGrid: (grid) => {
+        set({ grid });
+      },
+
+      setGameMode: (mode) => {
+        set({ gameMode: mode });
+
+        // Reset marked squares and wins when changing mode
+        set({
+          markedSquares: [],
+          wins: [],
+          previousWins: []
+        });
+      },
+
+      setTargetNumber: (num) => {
+        if (num >= 1 && num <= 9) {
+          set({ targetNumber: num });
+        } else {
+          console.error("Invalid target number:", num);
+        }
+      },
+
+      setIsLocked: (locked) => {
+        set({ isLocked: locked });
+      },
+
+      setIsLive: (live) => {
+        set({ isLive: live });
+      },
+
+      setCountdownRemaining: (seconds) => {
+        set({ countdownRemaining: seconds });
+      },
+
+      resetMarks: () => {
+        set({
+          markedSquares: [],
+          wins: [],
+          previousWins: []
+        });
+
+        // Reset team data in the teams array for leaderboard
+        const { teams } = get();
+        if (teams.length > 0) {
+          const updatedTeams = teams.map(team => ({
+            ...team,
+            markedSquares: [],
+            wins: []
+          }));
+
+          set({ teams: updatedTeams });
+        }
+      },
+
+      regenerateCard: (seed) => {
+        // Get options with seed if provided
+        const options = getRandomBingoOptions(9, seed);
+
+        // Create the grid data structure directly
+        const newGrid = [
+          [options[0], options[1], options[2]],
+          [options[3], options[4], options[5]],
+          [options[6], options[7], options[8]]
+        ];
+
+        // Reset marks and set the new grid
+        set({
+          grid: newGrid,
+          markedSquares: [],
+          wins: [],
+          previousWins: []
+        });
+
+        // Update the team if in single player mode
+        const { teams, isSinglePlayer } = get();
+
+        if (isSinglePlayer && teams.length > 0) {
+          const updatedTeams = teams.map(team => ({
+            ...team,
+            markedSquares: [],
+            wins: []
+          }));
+
+          set({ teams: updatedTeams });
+        }
+
+        // Trigger UI reset
+        setTimeout(() => {
+          const event = new CustomEvent('game-reset');
+          window.dispatchEvent(event);
+        }, 10);
+
+        return seed; // Return the seed for display
+      },
+
+      // Functions that start the game modes
+      initSinglePlayerMode: (teamName = 'Solo Player', advisor = 'karen') => {
+
+        // Create a single player team ID
+        const singlePlayerId = 'solo-' + Date.now();
+
+        // Create a team object for the single player
+        const singlePlayerTeam = {
+          id: singlePlayerId,
+          name: teamName || 'Solo Player',
+          advisor,
+          markedSquares: [],
+          wins: [],
+          createdAt: new Date().toISOString(),
+          userId: singlePlayerId
+        };
+
+        // Generate a grid with actual content
+        const options = getRandomBingoOptions(9);
+        const grid = [];
+        for (let i = 0; i < 3; i++) {
+          const row = [];
+          for (let j = 0; j < 3; j++) {
+            row.push(options[i * 3 + j]);
+          }
+          grid.push(row);
+        }
+
+        // Ensure the state is completely reset
+        set({
+          ...initialState,
+          teamId: singlePlayerId,
+          teamName: teamName || 'Solo Player',
+          teamAdvisor: advisor,
+          isSinglePlayer: true,
+          isHost: true,
+          soloSetupMode: false,
+          grid,
+          teams: [singlePlayerTeam] // Ensure the team is in the teams array for leaderboard/win tracking
+        });
+
+
+        // Use history API instead of reload
+        if (typeof window !== 'undefined') {
+          try {
+            window.history.pushState({}, '', '/');
+            window.dispatchEvent(new Event('popstate'));
+            // Dispatch a custom event
+            const gameStartEvent = new CustomEvent('game-started', {
+              detail: { mode: 'single-player' }
+            });
+            window.dispatchEvent(gameStartEvent);
+          } catch (error) {
+            console.error("Error during single player initialization:", error);
+            // Fallback to reload
+            window.location.href = '/';
+          }
+        }
+      },
+
+      initQuickGame: () => {
+
+        // Generate a unique ID with timestamp
+        const timestamp = Date.now();
+        const quickTeamId = 'quick-' + timestamp;
+
+        // Create a quick game team
+        const quickTeam = {
+          id: quickTeamId,
+          name: 'Quick Player',
+          advisor: 'karen',
+          markedSquares: [],
+          wins: [],
+          createdAt: new Date().toISOString(),
+          userId: quickTeamId
+        };
+
+        // Generate a grid with actual content
+        const options = getRandomBingoOptions(9);
+        const grid = [];
+        for (let i = 0; i < 3; i++) {
+          const row = [];
+          for (let j = 0; j < 3; j++) {
+            row.push(options[i * 3 + j]);
+          }
+          grid.push(row);
+        }
+
+        // Reset the store to a fresh state
+        set({
+          ...initialState,
+          teamId: quickTeamId,
+          teamName: 'Quick Player',
+          teamAdvisor: 'karen',
+          isHost: true,
+          isSinglePlayer: true,
+          gameMode: 'line',
+          grid,
+          teams: [quickTeam], // Add the quick team to the teams array
+          isLocked: false,
+          soloSetupMode: false
+        });
+
+
+        // Navigate to game page
+        if (typeof window !== 'undefined') {
+          try {
+            window.history.pushState({}, '', '/');
+            window.dispatchEvent(new Event('popstate'));
+
+            // Dispatch a game-started event
+            const gameStartEvent = new CustomEvent('game-started', {
+              detail: { mode: 'quick-game' }
+            });
+            window.dispatchEvent(gameStartEvent);
+          } catch (error) {
+            console.error("Error during quick game initialization:", error);
+            // Fallback to reload
+            window.location.href = '/';
+          }
+        }
+      },
+
+      prepareSoloMode: () => {
+        // Implementation for preparing solo mode
+        set({
+          ...initialState,
+          isSinglePlayer: true,
+          soloSetupMode: true,
+          teamId: 'solo-setup-' + Date.now(),
+          isHost: true
+        });
+
+        // Use history API instead of reload
+        if (typeof window !== 'undefined') {
+          try {
+            window.history.pushState({}, '', '/');
+            window.dispatchEvent(new Event('popstate'));
+            // Dispatch a custom event
+            const setupEvent = new CustomEvent('solo-setup-started');
+            window.dispatchEvent(setupEvent);
+          } catch (error) {
+            console.error("Error during solo setup:", error);
+            // Fallback to reload
+            window.location.href = '/';
+          }
+        }
+      }
     }),
     {
       name: 'apprentice-bingo-storage',
@@ -1176,10 +1526,7 @@ export function BingoSquare({
 
 // Create utils.ts for cn function
 const utilsContent = `
-// Utility function to conditionally join classNames
-export function cn(...classes: (string | boolean | undefined)[]) {
-  return classes.filter(Boolean).join(' ');
-}
+export { clsx as cn } from 'clsx';
 `;
 
 // Create a GameProgress component to replace the Leaderboard
@@ -1298,6 +1645,8 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { useGameStore } from "@/lib/store/game-store";
 import { BingoGrid } from "@/components/bingo/BingoGrid";
+import { GameModeSelect } from "@/components/bingo/GameModeSelect";
+import { TeamSelector } from "@/components/bingo/TeamSelector";
 import { GameControls } from "@/components/bingo/GameControls";
 import { GameProgress } from "@/components/bingo/GameProgress";
 import { ApprenticeFacts } from "@/components/bingo/ApprenticeFacts";
@@ -1483,6 +1832,7 @@ export default function Home() {
   // Default return if no conditions are met
   return null;
 }
+`;
 
 // Add factsFileContent definition
 const factsFileContent = `
@@ -1634,15 +1984,8 @@ const filesToWrite = [
   { path: path.join(storeDir, 'game-store.ts'), content: gameStoreContent },
   { path: path.join(libDir, 'index.ts'), content: '// Export from lib directory\nexport * from "./animations";\nexport * from "./data";\nexport * from "./sounds";\nexport * from "./types";\nexport * from "./utils";' },
   { path: path.join(storeDir, 'index.ts'), content: '// Export from store directory\nexport * from "./game-store";' },
-  // Create components
-  { path: path.join(bingoComponentsDir, 'AdvisorAnimation.tsx'), content: advisorAnimationContent },
-  { path: path.join(bingoComponentsDir, 'WinLine.tsx'), content: winLineContent },
-  { path: path.join(bingoComponentsDir, 'WinMessage.tsx'), content: winMessageContent },
-  { path: path.join(bingoComponentsDir, 'BingoGrid.tsx'), content: enhancedBingoGridContent },
-  { path: path.join(bingoComponentsDir, 'BingoSquare.tsx'), content: bingoSquareContent },
-  { path: path.join(bingoComponentsDir, 'GameProgress.tsx'), content: gameProgressContent },
-  { path: path.join(bingoComponentsDir, 'ApprenticeFacts.tsx'), content: apprenticeFactsContent },
-  { path: path.join(__dirname, 'src', 'app', 'page.tsx'), content: simpleAppPageContent }
+  // The app and components are versioned. Generate only missing support modules.
+  { path: path.join(bingoComponentsDir, 'GameProgress.tsx'), content: gameProgressContent }
 ];
 
 // Create all the files

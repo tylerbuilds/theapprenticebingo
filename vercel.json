@@ -10,7 +10,8 @@
   },
   "git": {
     "deploymentEnabled": {
-      "main": true
+      "main": true,
+      "review/bingo-security-build": false
     }
   }
 } 
