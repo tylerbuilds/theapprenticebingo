@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "ignoreCommand": "test \"$(git log -1 --format=%s)\" = 'Release Bingo security update to Cloudflare only (#1, 4ecf876)' && test \"$(git rev-parse HEAD^1)\" = '855fc34bdd24016b0703c83852908c937e08c1ba'",
+  "ignoreCommand": "test \"$(git log -1 --format=%s)\" = 'Patch Bingo high dependencies without a Vercel release (#2, 48a7886)' && test \"$(git rev-parse HEAD^1)\" = '88db57d2f1e98aff650313014c6a54a9364d5565'",
   "buildCommand": "node vercel-build.js",
   "installCommand": "npm install",
   "framework": "nextjs",
