@@ -1,8 +1,10 @@
 /** @type {import('next').NextConfig} */
 
 const nextConfig = {
+  ...(process.env.BINGO_STATIC_EXPORT === '1' ? { output: 'export' } : {}),
   reactStrictMode: false,
   images: {
+    unoptimized: process.env.BINGO_STATIC_EXPORT === '1',
     remotePatterns: [
       {
         protocol: 'https',

@@ -23,7 +23,7 @@ jest.mock('framer-motion', () => ({
 }));
 
 describe('GameModeSelector', () => {
-  const mockResetGame = jest.fn();
+  const mockResetMarks = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -34,7 +34,7 @@ describe('GameModeSelector', () => {
           targetNumber: 5,
           setGameMode: jest.fn(),
           setTargetNumber: jest.fn(),
-          resetGame: mockResetGame,
+          resetMarks: mockResetMarks,
           isHost: true,
         });
       }
@@ -76,7 +76,7 @@ describe('GameModeSelector', () => {
           targetNumber: 5,
           setGameMode: mockSetGameMode,
           setTargetNumber: jest.fn(),
-          resetGame: mockResetGame,
+          resetMarks: mockResetMarks,
           isHost: true,
         });
       }
@@ -95,7 +95,7 @@ describe('GameModeSelector', () => {
     await user.click(confirmButton);
     
     expect(mockSetGameMode).toHaveBeenCalledWith('full_house');
-    expect(mockResetGame).toHaveBeenCalledTimes(1);
+    expect(mockResetMarks).toHaveBeenCalledTimes(1);
   });
 
   it('shows number selector when number mode is active', () => {
@@ -106,7 +106,7 @@ describe('GameModeSelector', () => {
           targetNumber: 5,
           setGameMode: jest.fn(),
           setTargetNumber: jest.fn(),
-          resetGame: mockResetGame,
+          resetMarks: mockResetMarks,
           isHost: true,
         });
       }
@@ -134,7 +134,7 @@ describe('GameModeSelector', () => {
           targetNumber: 5,
           setGameMode: jest.fn(),
           setTargetNumber: jest.fn(),
-          resetGame: mockResetGame,
+          resetMarks: mockResetMarks,
           isHost: true,
         });
       }
@@ -160,7 +160,7 @@ describe('GameModeSelector', () => {
           targetNumber: 5,
           setGameMode: jest.fn(),
           setTargetNumber: mockSetTargetNumber,
-          resetGame: mockResetGame,
+          resetMarks: mockResetMarks,
           isHost: true,
         });
       }
@@ -179,7 +179,7 @@ describe('GameModeSelector', () => {
     await user.click(confirmButton);
     
     expect(mockSetTargetNumber).toHaveBeenCalledWith(7);
-    expect(mockResetGame).toHaveBeenCalledTimes(1);
+    expect(mockResetMarks).toHaveBeenCalledTimes(1);
   });
   
   it('does not render when user is not host', () => {

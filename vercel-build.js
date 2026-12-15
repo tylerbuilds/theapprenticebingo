@@ -159,102 +159,107 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { type GameMode, type Team, type Win } from '@/lib/types';
 
-// Function to get random bingo options from a static list
-function getRandomBingoOptions(count, seed = Date.now()) {
-  // Bingo options - various business reality TV show moments
+// The event order and hash are part of the shared card format.
+function getRandomBingoOptions(count, seed = Date.now().toString(36)) {
   const options = [
-    "Lord Sugar makes a dad joke",
-    "Candidate takes credit for team win",
-    "Task is related to food/catering",
-    "Someone says they're 'not here to make friends'",
-    "Dramatic music during boardroom",
-    "Candidate can't use basic equipment",
-    "Product name causes confusion",
-    "Candidate forgets customer's name",
-    "Task involves selling to the public",
-    "Camera zooms in on someone's shocked face",
+    "Candidate treated unfairly - no vindication",
+    "Candidate treated unfairly - vindication",
+    "Hostile takeover attempt",
+    "Disastrous pitch",
+    "Epic negotiation fail",
+    "Girls negotiating by any means necessary",
+    "Bragging in taxi",
+    "Blaming others after getting fired",
+    "Lord Sugars quotes their CV or application",
+    "Stupid assumption",
+    "PM is a pushover",
     "Candidate back-seat drives PM",
-    "Poor negotiation attempt",
-    "Math/counting error costs team",
-    "Morning phone call wake-up scene",
-    "PM refuses to bring themselves back",
-    "Karren/Tim raises eyebrows at mistake",
-    "Candidate claims to be a 'natural salesperson'",
-    "Lord Sugar asks 'who was responsible?'",
-    "Someone says they're 'passionate'",
-    "Blame game in the taxi/car ride",
-    "Candidate mispronounces common word",
-    "Team clearly losing yet still optimistic",
-    "Bridge cafe showdown before boardroom",
-    "Budget isn't properly managed",
-    "Candidate contradicts earlier statement",
-    "You're fired!",
-    "Team name is bizarre/pretentious",
-    "Project Manager ignores expert advice",
-    "Sub-team doesn't communicate",
-    "Editing hints at firing then doesn't happen",
-    "Someone offers to be PM then regrets it",
-    "Over-promising to potential customer",
-    "Someone says 'at the end of the day'",
-    "Candidate claims to be underappreciated",
-    "PM picks people for wrong reasons",
-    "Candidate has unrealistic profit expectations",
-    "Design task creates something hideous",
-    "Task timing managed poorly",
-    "Advisors look visibly unimpressed",
-    "Karren/Tim have to intervene",
-    "Interview episode reveals CV lie",
-    "Last-minute rush to complete task",
-    "Candidate says 'this is a million-pound idea'",
-    "Team changes strategy halfway through",
-    "Pricing strategy completely fails",
-    "Lord Sugar makes business pun",
-    "Candidate dramatically defends themselves",
-    "Someone claims to 'give 110%'",
-    "Task involves embarrassing performance",
-    "Awkward silence in boardroom"
-  ];
-
-  // Seeded random function for deterministic results
-  function seededRandom(seed) {
-    const a = 1664525;
-    const c = 1013904223;
-    const m = 2 ** 32;
-    let state = seed;
-    
-    return function() {
-      state = (a * state + c) % m;
-      return state / m;
-    };
+    "Airing dirty laundry in the boardroom",
+    "Lord Sugar makes a pun",
+    "Playing up cultural identity in negotiation",
+    "Bad attempt at foreign language",
+    "Candidate avoids responsibility that is clearly within experience",
+    "Arguing in public place",
+    "Team doesn't know what something obvious is",
+    "Mispronunciation of everyday word",
+    "Candidate fights for <£1 discount",
+    "Wasted journey",
+    "Reward obviously intended for other team",
+    "Team running through streets",
+    "Attempt to backstab other team",
+    "Product development epic fail",
+    "Karen calls out candidate",
+    "Claude gets angry",
+    "Abandons high value product",
+    "Cuts to interview where they say they knew it was a bad idea",
+    "Taxi gets icy",
+    "Bitchy impersonation",
+    "Candidate gets emotional",
+    "No planning",
+    "Team gets lost during task",
+    "Lord Sugar confides in advisers after firing",
+    "Candidate answers phone in boxers or towels",
+    "Candidate tries to outsmart but backfires",
+    "Double fire!",
+    "Team wins/loses by less than £50",
+    "Lord Sugar says 'I'm struggling'",
+    "Casual sexism",
+    "Clearly less good product wins task anyway",
+    "Candidate finds what they were born to do",
+    "Candidate offends Lord Sugar",
+    "Lord Sugar says 'with regret'",
+    "'No smoke without fire'",
+    "Both teams want same product",
+    "Candidate says they're like Lord Sugar",
+    "Candidate talks themselves into firing line",
+    "Lord Sugar says he doesn't want to hear anymore",
+    "PM picks candidate for boardroom who obviously shouldn't be there",
+    "Lord Sugar mentions dead weight",
+    "Smug sideways glance",
+    "Early firing",
+    "Close shave",
+    "Continues to defend bad product when already proven to be bad",
+    "Lord Sugar praises candidate after firing them",
+    "Boardroom gets icy",
+    "Candidate has stupid name / nickname",
+    "Nobody wants to be PM",
+    "Team doesn't listen to market research",
+    "Designer dies inside",
+    "Karen steps in",
+    "Teams forgets crucial item",
+    "Model dies inside",
+    "Complete breakdown in comms",
+    "Misses deadline",
+    "Bitches about PM in taxi",
+    "Epic pitch fail",
+    "Nobody wins",
+    "PM insists on doing branding instead of person more qualified",
+    "Hospital pass",
+    "Icy exit / no goodbye after getting fired",
+    "Team makes a loss",
+    "Candidate undercuts candidate in negotiation",
+    "Lord Sugar is away on urgent business",
+    "Candidate fired after winning as PM last week",
+    "Candidate gets drunk during task"
+];
+  let state = 0;
+  for (let i = 0; i < seed.length; i++) {
+    state = (31 * state + seed.charCodeAt(i)) | 0;
   }
-  
-  // Regular shuffle function
-  function shuffle(array, randomFunc) {
-    const result = [...array];
-    for (let i = result.length - 1; i > 0; i--) {
-      const j = Math.floor(randomFunc() * (i + 1));
-      [result[i], result[j]] = [result[j], result[i]];
-    }
-    return result;
+  for (let i = options.length - 1; i > 0; i--) {
+    // A negative remainder would index a missing square on longer codes.
+    state = ((9301 * state + 49297) % 233280 + 233280) % 233280;
+    const j = Math.floor((state / 233280) * (i + 1));
+    [options[i], options[j]] = [options[j], options[i]];
   }
-  
-  if (seed) {
-    // Use the seeded random function to shuffle
-    const random = seededRandom(seed);
-    const shuffled = shuffle(options, random);
-    return shuffled.slice(0, count);
-  }
-  
-  // Otherwise use regular shuffle
-  const shuffled = [...options].sort(() => 0.5 - Math.random());
-  return shuffled.slice(0, count);
+  return options.slice(0, count);
 }
 
-// Generate options for initial grid
 const initialOptions = getRandomBingoOptions(9);
 
 // Initial state with actual bingo options
 const initialState = {
+  cardSeed: '',
   grid: [
     [initialOptions[0], initialOptions[1], initialOptions[2]],
     [initialOptions[3], initialOptions[4], initialOptions[5]],
@@ -491,7 +496,8 @@ export const useGameStore = create(
         });
 
         // Generate a grid with actual content
-        const options = getRandomBingoOptions(9);
+        const cardSeed = Date.now().toString(36);
+        const options = getRandomBingoOptions(9, cardSeed);
         const grid = [];
         for (let i = 0; i < 3; i++) {
           const row = [];
@@ -500,12 +506,12 @@ export const useGameStore = create(
           }
           grid.push(row);
         }
-        set({ grid });
+        set({ grid, cardSeed });
 
       },
 
       toggleSquare: (row, col) => {
-        const { markedSquares, gameMode, targetNumber, grid, previousWins, isLocked } = get();
+        const { markedSquares, gameMode, targetNumber, isLocked } = get();
 
         // Don't allow toggling if the game is locked
         if (isLocked) {
@@ -528,20 +534,11 @@ export const useGameStore = create(
 
         set({ markedSquares: newMarkedSquares });
 
-        // Check for wins
-        const wins = checkForWins(grid, newMarkedSquares, gameMode, targetNumber);
-        wins.forEach(win => {
-          const isNewWin = !previousWins.some(prev => prev.type === win.type);
-          if (isNewWin) {
-            get().addWin(win);
-
-            // Check if the win should lock the game (full house or target number)
-            if ((gameMode === 'full_house' && win.type === 'full_house') ||
-                (gameMode === 'number' && win.type.startsWith('number_'))) {
-              set({ isLocked: true });
-            }
-          }
-        });
+        // BingoGrid records new wins and presents the result in one place.
+        if (gameMode === 'full_house' && newMarkedSquares.length === 9 ||
+            gameMode === 'number' && newMarkedSquares.length === targetNumber) {
+          set({ isLocked: true });
+        }
       },
 
       addWin: (win) => {
@@ -604,6 +601,7 @@ export const useGameStore = create(
 
       resetMarks: () => {
         set({
+          isLocked: false,
           markedSquares: [],
           wins: [],
           previousWins: []
@@ -636,6 +634,8 @@ export const useGameStore = create(
         // Reset marks and set the new grid
         set({
           grid: newGrid,
+          cardSeed: seed,
+          isLocked: false,
           markedSquares: [],
           wins: [],
           previousWins: []
@@ -681,7 +681,8 @@ export const useGameStore = create(
         };
 
         // Generate a grid with actual content
-        const options = getRandomBingoOptions(9);
+        const cardSeed = Date.now().toString(36);
+        const options = getRandomBingoOptions(9, cardSeed);
         const grid = [];
         for (let i = 0; i < 3; i++) {
           const row = [];
@@ -694,6 +695,7 @@ export const useGameStore = create(
         // Ensure the state is completely reset
         set({
           ...initialState,
+          cardSeed,
           teamId: singlePlayerId,
           teamName: teamName || 'Solo Player',
           teamAdvisor: advisor,
@@ -741,7 +743,8 @@ export const useGameStore = create(
         };
 
         // Generate a grid with actual content
-        const options = getRandomBingoOptions(9);
+        const cardSeed = Date.now().toString(36);
+        const options = getRandomBingoOptions(9, cardSeed);
         const grid = [];
         for (let i = 0; i < 3; i++) {
           const row = [];
@@ -754,6 +757,7 @@ export const useGameStore = create(
         // Reset the store to a fresh state
         set({
           ...initialState,
+          cardSeed,
           teamId: quickTeamId,
           teamName: 'Quick Player',
           teamAdvisor: 'karen',
